@@ -1,0 +1,45 @@
+name: Deploy to GitHub Pages
+
+on:
+  # Se ejecuta cada vez que subes cambios a la rama "main"
+  push:
+    branches:
+      - main
+
+# Permisos necesarios para que la acción pueda desplegar
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      # 1. Descarga tu código al entorno de despliegue
+      - name: Checkout 🛎️
+        uses: actions/checkout@v4
+
+      # 2. Reemplaza el texto "process.env.API_KEY" en tu código con la clave real
+      - name: Replace API Key 🔑
+        run: |
+          # Este comando busca y reemplaza la cadena de texto de forma segura
+          sed -i "s|process.env.API_KEY|'${{ secrets.API_KEY }}'|g" index.tsx
+        env:
+          API_KEY: ${{ secrets.API_KEY }}
+
+      # 3. Prepara el entorno para GitHub Pages
+      - name: Setup Pages
+        uses: actions/configure-pages@v4
+
+      # 4. Sube los archivos de tu app (con la clave ya reemplazada)
+      - name: Upload artifact ⬆️
+        uses: actions/upload-pages-artifact@v3
+        with:
+          # Sube el contenido de la carpeta actual
+          path: '.'
+
+      # 5. Despliega los archivos subidos a la web
+      - name: Deploy to GitHub Pages 🚀
+        id: deployment
+        uses: actions/deploy-pages@v4
